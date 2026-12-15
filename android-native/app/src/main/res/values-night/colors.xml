@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bit_background">#0E1210</color>
+    <color name="bit_launch_background">#0E1210</color>
+    <color name="ic_launcher_background">#12352B</color>
+</resources>
