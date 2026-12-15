@@ -125,3 +125,29 @@ outlier was rejected. These numbers characterize the filter only.
 
 Factory verification after conversion compared the entire 12 KiB record
 region and 4 KiB UICR by SWD against the factory captures. Both matched.
+
+### Wireless bring-up results
+
+The BLE stress run on application v4 used BlueZ and Bleak on Linux with
+the ESP32 probe attached. It measured connection request through first
+notification, excluding the initial scanner discovery. Of 100 attempts,
+98 delivered a weight and passed the health check. Median successful
+latency was 0.63 s and maximum was 3.58 s. Attempts 10 and 69 timed
+out, followed by successful reconnections. The test utility reports each
+attempt separately. Normal PC commands retry link establishment once and
+never replay an issued write.
+
+Version 5 installed over BLE, confirmed startup, reported stable ADC data
+and returned ten compatible weight packets. Application payload size was
+6548 bytes, leaving 17900 bytes before the signed trailer. Recovery uses
+7592 bytes in its own 24576-byte region. These are binary sizes, not RAM
+high-water marks. Remaining acceptance checks require the assembled scale,
+known reference masses and an external current monitor. The mobile app
+changes have passed TypeScript and lint checks but require a physical phone
+for the full button-to-history test.
+
+With v5 switched off by BLE command, a roughly three-second button hold
+started Bit Recovery. The PC read version 5 in recovery, sent `boot` over
+BLE, reconnected to version 5 and received ten zero-weight notifications
+in two seconds. The ESP32 remained wired throughout. No SWD commands
+were needed for this test.
