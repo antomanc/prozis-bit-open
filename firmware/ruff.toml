@@ -1,0 +1,2 @@
+[lint.isort]
+known-first-party = ["ble_check", "connection", "control", "package_fw", "swd"]

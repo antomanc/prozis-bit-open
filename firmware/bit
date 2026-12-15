@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+export PYTHONDONTWRITEBYTECODE=1
+python=.venv/bin/python
+[[ -x $python ]] || { echo "Run firmware/setup.sh first" >&2; exit 1; }
+case "${1:-info}" in
+  update)
+    shift
+    version="${1:?Supply a higher numeric version}"
+    shift
+    make -C nrf scale.bin
+    "$python" package_fw.py --version "$version"
+    exec "$python" update.py nrf/scale.signed.bin "$@" ;;
+  exercise|ble_check|update_file)
+    command="$1"; shift
+    [[ $command != update_file ]] || command=update
+    exec "$python" "$command.py" "$@" ;;
+  *) exec "$python" control.py "$@" ;;
+esac

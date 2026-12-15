@@ -4,6 +4,8 @@ import { PermissionsAndroid, Platform } from 'react-native';
 import { BleManager, Device } from 'react-native-ble-plx';
 import Toast from 'react-native-toast-message';
 import {
+  ACTION_CHAR_UUID,
+  decodeConfirmAction,
   CMD_START,
   CMD_TARE,
   decodeScaleNotification,
@@ -33,6 +35,8 @@ const useBle = () => {
   const bleManagerRef = useRef<BleManager | null>(null);
   const bleStateSubscriptionRef = useRef<{ remove: () => void } | null>(null);
   const disconnectedSubscriptionRef = useRef<{ remove: () => void } | null>(null);
+  const actionSubscriptionRef = useRef<{ remove: () => void } | null>(null);
+  const [confirmation, setConfirmation] = useState<{ grams: number } | null>(null);
   const weightSubscriptionRef = useRef<{ remove: () => void } | null>(null);
   const isConnectingRef = useRef(false);
   const lastKnownDeviceIdRef = useRef<string | null>(null);
@@ -79,10 +83,6 @@ const useBle = () => {
       Toast.show({ type: 'error', text1: 'Tare error', text2: getErrorMessage(error) });
     }
   }, [device, writeCommand]);
-
-  useEffect(() => {
-    tareScale();
-  }, [device, tareScale]);
 
   useEffect(() => {
     isConnectedRef.current = isConnected;
@@ -143,6 +143,8 @@ const useBle = () => {
     disconnectedSubscriptionRef.current = null;
     weightSubscriptionRef.current?.remove();
     weightSubscriptionRef.current = null;
+    actionSubscriptionRef.current?.remove();
+    actionSubscriptionRef.current = null;
   }, []);
 
   const connectToScale = useCallback(
@@ -186,6 +188,18 @@ const useBle = () => {
         setMessage('Connected to PROZIS Bit Scale.');
 
         await startWeightStream(connected);
+        const chars = await connected.characteristicsForService(SERVICE_UUID);
+        const action = chars.find((c) => c.uuid === ACTION_CHAR_UUID);
+        if (action) {
+          actionSubscriptionRef.current = action.monitor((error, event) => {
+            if (error || !event?.value) return;
+            const grams = decodeConfirmAction(event.value);
+            if (grams !== null) setConfirmation({ grams });
+          });
+        } else {
+          // Original firmware relied on the app for initial tare.
+          await writeCommand(connected, CMD_TARE);
+        }
       } catch (err: unknown) {
         setIsConnected(false);
         setDevice(null);
@@ -205,7 +219,7 @@ const useBle = () => {
         isConnectingRef.current = false;
       }
     },
-    [clearDeviceSubscriptions, startWeightStream],
+    [clearDeviceSubscriptions, startWeightStream, writeCommand],
   );
 
   useEffect(() => {
@@ -370,6 +384,7 @@ const useBle = () => {
   }, []);
 
   return {
+    confirmation,
     device,
     isConnected,
     message,

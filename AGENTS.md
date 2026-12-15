@@ -17,11 +17,11 @@ Command sources:
 
 ## Tests
 
-There is currently no test runner configured (no `test` script in `package.json`, no Jest/Vitest/Playwright config found, and no `*.test.*` / `*.spec.*` files).
+Run host firmware tests with Python 3 and a C compiler:
 
-If you add a test framework later, also add a `test` script to `package.json` and document:
-- how to run a single file
-- how to run a single test by name/pattern
+- All tests: `npm run test`
+- Single file: `npm run test -- -p test_measure.py`
+- Single test by pattern: `npm run test -- -k test_slow_pour`
 
 ## Lint / Format
 

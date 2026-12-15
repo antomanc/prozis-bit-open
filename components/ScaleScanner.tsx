@@ -22,6 +22,7 @@ const AUTO_SAVE_CHECK_INTERVAL_MS = 150;
 const ScaleScanner = () => {
   const {
     weight,
+    confirmation,
     message,
     tareScale,
     disconnectScale,
@@ -55,6 +56,14 @@ const ScaleScanner = () => {
   const saveWeightValue = useCallback((grams: number) => {
     setSavedWeights((prev) => [grams, ...prev]);
   }, []);
+
+  useEffect(() => {
+    if (!confirmation) return;
+    saveWeightValue(confirmation.grams);
+    lastSavedWeightRef.current = confirmation.grams;
+    resetAutoSaveTracking();
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+  }, [confirmation, resetAutoSaveTracking, saveWeightValue]);
 
   // Save current weight
   const handleSaveWeight = async () => {

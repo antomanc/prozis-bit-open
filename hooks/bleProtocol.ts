@@ -3,6 +3,13 @@ import { Buffer } from 'buffer';
 export const SERVICE_UUID = '6e400001-b5a3-f393-e0a9-e50e24dcca9e';
 export const RX_CHAR_UUID = '6e400002-b5a3-f393-e0a9-e50e24dcca9e';
 export const TX_CHAR_UUID = '6e400003-b5a3-f393-e0a9-e50e24dcca9e';
+export const ACTION_CHAR_UUID = '6e400005-b5a3-f393-e0a9-e50e24dcca9e';
+
+export const decodeConfirmAction = (value: string): number | null => {
+  const packet = Buffer.from(value, 'base64');
+  return packet.length === 4 && packet[0] === 1 ? packet.readInt16BE(2) : null;
+};
+
 export const CMD_START = 'gwc';
 export const CMD_TARE = 'st';
 export const TARGET_SCALE_NAME = 'prozis bit scale';

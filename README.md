@@ -1,4 +1,8 @@
-# Simple Prozis Bit Scale
+# Prozis Bit Open
+
+[Firmware, wireless updates and calibration](firmware/README.md) · [Board and debug wiring](HARDWARE.md)
+
+This repository includes an nRF52810 application, signed BLE recovery, an ESP32 SWD bridge and the Expo companion app. The custom firmware adds a double-click confirmation that saves the reading in the app. The legacy weight service remains compatible.
 <p align="center">
   <img src="https://github.com/user-attachments/assets/613d81a1-e1bf-43b2-82d2-639aa7cf7ccb" alt="app screenshot" height="500">
   <img src="https://github.com/user-attachments/assets/f7132fef-e4d9-44be-a426-451f54003c5c" alt="scale" height="500">
